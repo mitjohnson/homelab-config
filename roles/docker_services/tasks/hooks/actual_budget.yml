@@ -1,0 +1,10 @@
+---
+- name: Ensure actual_budget data directories exist
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0700'
+  loop:
+    - /srv/prod/actual_budget/data
+    - /srv/prod/actual_budget/mcp-data

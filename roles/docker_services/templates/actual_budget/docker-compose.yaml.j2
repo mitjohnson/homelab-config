@@ -1,0 +1,68 @@
+---
+services:
+  actual:
+    image: docker.io/actualbudget/actual-server:26.10.0
+    container_name: actual
+    restart: unless-stopped
+    networks:
+      - proxy
+      - actual
+    volumes:
+      - /srv/prod/actual_budget/data:/data
+    labels:
+      - "backup.sqlite-path=/srv/prod/actual_budget/data/server-files/account.sqlite"
+      - "zyp.enable=true"
+      - "zyp.kind=sqlite"
+      - "zyp.name=actual"
+      - "zyp.file-path=/data/server-files/account.sqlite"
+      - "traefik.enable=true"
+      - "traefik.http.routers.actual.tls=true"
+      - "traefik.http.routers.actual.rule=Host(`budget.{{ root_domain }}`)"
+      - "traefik.http.routers.actual.entrypoints=https"
+      - "traefik.http.routers.actual.service=actual"
+      # Actual needs SharedArrayBuffer, which requires cross-origin isolation.
+      # default-headers sets COOP to same-origin-allow-popups, so override it
+      # here; listed first so it is outermost and wins on response headers.
+      - "traefik.http.middlewares.actual-coi.headers.customResponseHeaders.Cross-Origin-Opener-Policy=same-origin"
+      - "traefik.http.middlewares.actual-coi.headers.customResponseHeaders.Cross-Origin-Embedder-Policy=require-corp"
+      - "traefik.http.routers.actual.middlewares=actual-coi,chain-internal@file"
+      - "traefik.http.services.actual.loadbalancer.server.port=5006"
+{% if actual_mcp_budget_sync_id is defined %}
+
+  # Only deployed once the budget exists: the sync ID comes from
+  # Actual's Settings > Advanced > Sync ID after first-run setup.
+  actual-mcp:
+    image: docker.io/agigante80/actual-mcp-server:0.24.0
+    container_name: actual-mcp
+    restart: unless-stopped
+    depends_on:
+      - actual
+    networks:
+      - proxy
+      - actual
+    volumes:
+      - /srv/prod/actual_budget/mcp-data:/app/data
+    environment:
+      ACTUAL_SERVER_URL: "http://actual:5006"
+      ACTUAL_PASSWORD: "{{ actual_server_password | replace('$', '$$') }}"
+      ACTUAL_BUDGET_SYNC_ID: "{{ actual_mcp_budget_sync_id }}"
+      MCP_BRIDGE_DATA_DIR: "/app/data"
+      MCP_SSE_AUTHORIZATION: "{{ actual_mcp_bearer_token | replace('$', '$$') }}"
+      MCP_BRIDGE_USE_TLS: "true"
+      MCP_BRIDGE_PUBLIC_HOST: "budget-mcp.{{ root_domain }}"
+      MCP_READ_ONLY: "{{ actual_mcp_read_only | default(false) | string | lower }}"
+      TZ: America/New_York
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.actual-mcp.tls=true"
+      - "traefik.http.routers.actual-mcp.rule=Host(`budget-mcp.{{ root_domain }}`)"
+      - "traefik.http.routers.actual-mcp.entrypoints=https"
+      - "traefik.http.routers.actual-mcp.service=actual-mcp"
+      - "traefik.http.routers.actual-mcp.middlewares=chain-internal@file"
+      - "traefik.http.services.actual-mcp.loadbalancer.server.port=3600"
+{% endif %}
+
+networks:
+  proxy:
+    external: true
+  actual:
