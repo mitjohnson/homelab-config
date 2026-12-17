@@ -1,7 +1,7 @@
 ---
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.4.2
+    image: ghcr.io/immich-app/immich-server:v3.4.3
     container_name: immich_server
     environment:
       DB_HOSTNAME: postgres
@@ -28,7 +28,7 @@ services:
       - "traefik.http.services.immich.loadbalancer.server.port=2283"
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2-cuda
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda
     container_name: immich_machine_learning
     volumes:
       - model-cache:/cache
