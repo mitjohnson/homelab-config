@@ -32,7 +32,7 @@ services:
   # Only deployed once the budget exists: the sync ID comes from
   # Actual's Settings > Advanced > Sync ID after first-run setup.
   actual-mcp:
-    image: docker.io/agigante80/actual-mcp-server:0.24.0
+    image: docker.io/agigante80/actual-mcp-server:0.47.0
     container_name: actual-mcp
     restart: unless-stopped
     depends_on:
