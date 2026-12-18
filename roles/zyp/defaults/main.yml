@@ -1,6 +1,6 @@
 ---
 # renovate: datasource=github-releases depName=mitjohnson/zyp
-zyp_version: 0.2.0
+zyp_version: 0.3.0
 # renovate: datasource=github-releases depName=restic/restic
 zyp_restic_version: 0.20.0
 
