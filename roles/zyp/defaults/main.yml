@@ -1,0 +1,16 @@
+---
+# renovate: datasource=github-releases depName=mitjohnson/zyp
+zyp_version: 0.2.0
+# renovate: datasource=github-releases depName=restic/restic
+zyp_restic_version: 0.20.0
+
+zyp_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
+
+zyp_config_dir: /etc/zyp
+zyp_home: /srv/prod/zyp
+
+zyp_restic_repository: "s3:{{ zyp_b2_s3_endpoint }}/{{ zyp_b2_bucket }}/zyp"
+zyp_timeout: 6h
+
+zyp_on_calendar: "*-*-* 03:00:00"
+zyp_restic_forget_args: --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune

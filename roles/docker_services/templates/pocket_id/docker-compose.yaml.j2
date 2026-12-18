@@ -25,6 +25,10 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.pocket-id.tls=true"
+      - "zyp.enable=true"
+      - "zyp.kind=sqlite"
+      - "zyp.name=pocket-id"
+      - "zyp.file-path=/app/data/pocket-id.db"
       - "traefik.http.routers.pocket-id.rule=Host(`sso.{{ root_domain }}`)"
       - "traefik.http.routers.pocket-id.entrypoints=https"
       - "traefik.http.routers.pocket-id.service=pocket-id"

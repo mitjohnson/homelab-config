@@ -31,10 +31,11 @@
     dest: '/srv/prod/rclone_webdav/nightly_backup.py'
     mode: '0700'
 
-- name: Schedule nightly encrypted backup sync to B2
-  become: true
-  ansible.builtin.cron:
-    name: 'rclone-b2-sync'
-    hour: '3'
-    minute: '0'
-    job: 'python3 /srv/prod/rclone_webdav/nightly_backup.py >> /var/log/rclone-cron.log 2>&1'
+# - name: Schedule nightly encrypted backup sync to B2 (legacy)
+#   become: true
+#   ansible.builtin.cron:
+#     name: 'rclone-b2-sync'
+#     state: "{{ 'present' if rclone_legacy_backup_enabled | default(false) else 'absent' }}"
+#     hour: '3'
+#     minute: '0'
+#     job: 'python3 /srv/prod/rclone_webdav/nightly_backup.py >> /var/log/rclone-cron.log 2>&1'

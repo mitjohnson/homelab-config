@@ -22,6 +22,17 @@
       "labels": ["renovate", "needs-manual-review"]
     }
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Release binaries pinned in role defaults",
+      "managerFilePatterns": ["/(^|/)roles/[^/]+/defaults/main\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[^:]+: (?<currentValue>\\S+)"
+      ],
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    }
+  ],
   "ansible": {
     "managerFilePatterns": [
       "/(^|/)templates/[^/]+\\.j2$/",

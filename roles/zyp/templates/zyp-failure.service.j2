@@ -1,0 +1,14 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Notify ntfy that zyp backup failed
+
+[Service]
+Type=oneshot
+EnvironmentFile={{ zyp_config_dir }}/ntfy.env
+ExecStart=/usr/bin/curl -fsS --max-time 10 \
+  -H "Authorization: Bearer ${NTFY_TOKEN}" \
+  -H "Title: Backup FAILED: {{ inventory_hostname }}" \
+  -H "Priority: urgent" \
+  -H "Tags: x,skull,rotating_light" \
+  -d "zyp backup failed on {{ inventory_hostname }}. See: journalctl -u zyp.service" \
+  ${NTFY_ENDPOINT}

@@ -1,0 +1,14 @@
+# {{ ansible_managed }}
+[Unit]
+Description=zyp database backup
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+OnFailure=zyp-failure.service
+
+[Service]
+Type=oneshot
+WorkingDirectory={{ zyp_config_dir }}
+Environment=HOME={{ zyp_home }}
+EnvironmentFile={{ zyp_config_dir }}/restic.env
+ExecStart=/usr/local/bin/zyp backup
+ExecStartPost=/usr/local/bin/restic forget {{ zyp_restic_forget_args }}

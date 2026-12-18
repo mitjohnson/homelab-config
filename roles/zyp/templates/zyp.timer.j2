@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Run zyp nightly
+
+[Timer]
+OnCalendar={{ zyp_on_calendar }}
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

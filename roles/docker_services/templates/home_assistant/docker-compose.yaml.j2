@@ -10,6 +10,10 @@ services:
       - /srv/prod/home_assistant/config:/config
     labels:
       - "backup.sqlite-path=/srv/prod/home_assistant/config/home-assistant_v2.db"
+      - "zyp.enable=true"
+      - "zyp.kind=sqlite"
+      - "zyp.name=home-assistant"
+      - "zyp.file-path=/config/home-assistant_v2.db"
 
   zwave-js-ui:
     container_name: zwave-js-ui

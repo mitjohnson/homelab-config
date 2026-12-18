@@ -1,0 +1,147 @@
+---
+# --- restic ---------------------------------------------------------------
+
+- name: Check installed restic version
+  ansible.builtin.command: /usr/local/bin/restic version
+  register: zyp_restic_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install restic {{ zyp_restic_version }}
+  when: >-
+    zyp_restic_installed.rc != 0 or
+    ('restic ' ~ zyp_restic_version ~ ' ') not in zyp_restic_installed.stdout
+  block:
+    - name: Download restic {{ zyp_restic_version }}
+      ansible.builtin.get_url:
+        url: "https://github.com/restic/restic/releases/download/v{{ zyp_restic_version }}/restic_{{ zyp_restic_version }}_linux_{{ zyp_arch }}.bz2"
+        checksum: "sha256:https://github.com/restic/restic/releases/download/v{{ zyp_restic_version }}/SHA256SUMS"
+        dest: "/tmp/restic_{{ zyp_restic_version }}.bz2"
+        mode: "0600"
+
+    - name: Decompress restic into /usr/local/bin
+      community.general.decompress:
+        src: "/tmp/restic_{{ zyp_restic_version }}.bz2"
+        dest: /usr/local/bin/restic
+        format: bz2
+        mode: "0755"
+        remove: true
+
+# --- zyp ------------------------------------------------------------------
+
+- name: Check installed zyp version
+  ansible.builtin.command: /usr/local/bin/zyp --version
+  register: zyp_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install zyp {{ zyp_version }}
+  when: >-
+    zyp_installed.rc != 0 or
+    not zyp_installed.stdout.endswith(' ' ~ zyp_version)
+  block:
+    - name: Ensure zyp release directory exists
+      ansible.builtin.file:
+        path: "/opt/zyp/{{ zyp_version }}"
+        state: directory
+        mode: "0755"
+
+    - name: Download zyp {{ zyp_version }}
+      ansible.builtin.get_url:
+        url: "https://github.com/mitjohnson/zyp/releases/download/v{{ zyp_version }}/zyp_{{ zyp_version }}_linux_{{ zyp_arch }}.tar.gz"
+        checksum: "sha256:https://github.com/mitjohnson/zyp/releases/download/v{{ zyp_version }}/checksums.txt"
+        dest: "/opt/zyp/zyp_{{ zyp_version }}_linux_{{ zyp_arch }}.tar.gz"
+        mode: "0644"
+
+    - name: Unpack zyp {{ zyp_version }}
+      ansible.builtin.unarchive:
+        src: "/opt/zyp/zyp_{{ zyp_version }}_linux_{{ zyp_arch }}.tar.gz"
+        dest: "/opt/zyp/{{ zyp_version }}"
+        remote_src: true
+
+    - name: Install zyp binary
+      ansible.builtin.copy:
+        src: "/opt/zyp/{{ zyp_version }}/zyp"
+        dest: /usr/local/bin/zyp
+        remote_src: true
+        mode: "0755"
+
+# --- config ---------------------------------------------------------------
+
+- name: Ensure zyp directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - "{{ zyp_config_dir }}"
+    - "{{ zyp_home }}"
+
+- name: Render zyp config and environment files
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ zyp_config_dir }}/{{ item }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - zyp.yaml
+    - restic.env
+    - ntfy.env
+  no_log: true
+
+# rclone_webdav is no longer deployed, so its hook can't remove the legacy
+# cron entry; do it here.
+- name: Remove legacy rclone backup cron
+  ansible.builtin.cron:
+    name: rclone-b2-sync
+    state: absent
+  when: not (rclone_legacy_backup_enabled | default(false))
+
+# --- restic repository ----------------------------------------------------
+
+- name: Check restic repository exists
+  ansible.builtin.command: /usr/local/bin/restic cat config
+  environment: &zyp_restic_env
+    HOME: "{{ zyp_home }}"
+    RESTIC_REPOSITORY: "{{ zyp_restic_repository }}"
+    RESTIC_PASSWORD: "{{ zyp_restic_password }}"
+    AWS_ACCESS_KEY_ID: "{{ zyp_b2_key_id }}"
+    AWS_SECRET_ACCESS_KEY: "{{ zyp_b2_app_key }}"
+  register: zyp_restic_repo
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+- name: Initialise restic repository
+  ansible.builtin.command: /usr/local/bin/restic init
+  environment: *zyp_restic_env
+  when: zyp_restic_repo.rc != 0
+  changed_when: true
+  no_log: true
+
+# --- systemd --------------------------------------------------------------
+
+- name: Render zyp systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - zyp.service
+    - zyp.timer
+    - zyp-failure.service
+  notify: Reload systemd
+
+- name: Flush handlers so systemd sees the new units
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start zyp timer
+  ansible.builtin.systemd_service:
+    name: zyp.timer
+    enabled: true
+    state: started

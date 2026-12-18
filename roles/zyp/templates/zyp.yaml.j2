@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+defaultRepository: b2
+
+timeout: {{ zyp_timeout }}
+
+repositories:
+  b2:
+    engine: restic
+    remote: {{ zyp_restic_repository | to_json }}
+    env:
+      RESTIC_PASSWORD: {{ zyp_restic_password | to_json }}
+      AWS_ACCESS_KEY_ID: {{ zyp_b2_key_id | to_json }}
+      AWS_SECRET_ACCESS_KEY: {{ zyp_b2_app_key | to_json }}
+
+providers:
+  docker:
+    enabled: true

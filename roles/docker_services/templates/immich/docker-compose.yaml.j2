@@ -26,6 +26,12 @@ services:
       - "traefik.http.routers.immich.service=immich"
       - "traefik.http.routers.immich.middlewares=chain-internal@file"
       - "traefik.http.services.immich.loadbalancer.server.port=2283"
+      - "zyp.enable=true"
+      - "zyp.kind=postgres"
+      - "zyp.name=immich-db"
+      - "zyp.pg-container=postgres"
+      - "zyp.pg-uri=postgres://postgres:{{ postgres_admin_password | urlencode | replace('/', '%2F') }}@postgres:5432/immich"
+      - "zyp.pg-restrict-key=zypimmich"
 
   immich-machine-learning:
     image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda

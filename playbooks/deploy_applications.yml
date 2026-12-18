@@ -9,3 +9,14 @@
       ansible.builtin.include_role:
         name: docker_services
       when: services_to_run is defined
+
+- name: Configure backups
+  hosts: servers
+  gather_facts: true
+  become: true
+
+  tasks:
+    - name: Deploy zyp
+      ansible.builtin.include_role:
+        name: zyp
+      when: zyp_enabled | default(true)

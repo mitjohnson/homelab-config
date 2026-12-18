@@ -49,6 +49,12 @@ services:
       - "traefik.http.routers.paperless.service=paperless"
       - "traefik.http.services.paperless.loadbalancer.server.port=8000"
       - "traefik.http.routers.paperless.middlewares=chain-internal@file"
+      - "zyp.enable=true"
+      - "zyp.kind=postgres"
+      - "zyp.name=paperless-db"
+      - "zyp.pg-container=postgres"
+      - "zyp.pg-uri=postgres://paperless:{{ paperlessngx_db_password | urlencode | replace('/', '%2F') }}@postgres:5432/paperless"
+      - "zyp.pg-restrict-key=zyppaperless"
 
 networks:
   backend:
