@@ -6,15 +6,51 @@ on:
   pull_request:
     branches: [main]
 
-jobs:
-  lint:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ansible: ${{ steps.filter.outputs.ansible }}
+      tofu: ${{ steps.filter.outputs.tofu }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
+
+      - uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          # Detect changes with git instead of the GitHub API, which Forgejo
+          # doesn't provide.
+          token: ''
+          filters: |
+            ansible:
+              - 'roles/**'
+              - 'playbooks/**'
+              - 'inventory/**'
+              - 'site.yml'
+              - 'requirements.yml'
+              - 'ansible.cfg'
+              - '.ansible-lint.yaml'
+              - 'scripts/vault_pass.sh'
+              - '.github/workflows/ci.yaml'
+            tofu:
+              - 'tofu/**'
+
+  ansible-lint:
+    needs: changes
+    if: needs.changes.outputs.ansible == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.14"
 
@@ -28,3 +64,36 @@ jobs:
         run: |
           chmod +x scripts/vault_pass.sh
           ansible-lint -c .ansible-lint.yaml
+
+  tofu-lint:
+    needs: changes
+    if: needs.changes.outputs.tofu == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: dflook/tofu-fmt-check@v3.1.3
+        with:
+          path: tofu
+
+      - uses: dflook/tofu-validate@v3.1.3
+        with:
+          path: tofu
+
+      - uses: terraform-linters/setup-tflint@v6.3.2
+        with:
+          tflint_version: v0.66.0
+
+      - name: tflint
+        working-directory: tofu
+        run: tflint --init && tflint --recursive --format compact
+
+  ci-ok:
+    needs: [changes, ansible-lint, tofu-lint]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: re-actors/alls-green@v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: ansible-lint, tofu-lint
