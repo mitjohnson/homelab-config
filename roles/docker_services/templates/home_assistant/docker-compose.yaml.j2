@@ -9,11 +9,13 @@ services:
     volumes:
       - /srv/prod/home_assistant/config:/config
     labels:
-      - "backup.sqlite-path=/srv/prod/home_assistant/config/home-assistant_v2.db"
       - "zyp.enable=true"
-      - "zyp.kind=sqlite"
-      - "zyp.name=home-assistant"
-      - "zyp.file-path=/config/home-assistant_v2.db"
+      - "zyp.db.kind=sqlite"
+      - "zyp.db.name=home-assistant"
+      - "zyp.db.file-path=/config/home-assistant_v2.db"
+      - "zyp.config.kind=file"
+      - "zyp.config.name=home-assistant-config"
+      - "zyp.config.file-path=/config"
 
   zwave-js-ui:
     container_name: zwave-js-ui
@@ -37,6 +39,11 @@ services:
     ports:
       - 127.0.0.1:3000:3000
     labels:
+      # Z-Wave network keys and node cache: losing these means re-pairing.
+      - "zyp.enable=true"
+      - "zyp.kind=file"
+      - "zyp.name=zwave-js"
+      - "zyp.file-path=/usr/src/app/store"
       - "traefik.enable=true"
       - "traefik.http.routers.zwave.tls=true"
       - "traefik.http.routers.zwave.entrypoints=https"

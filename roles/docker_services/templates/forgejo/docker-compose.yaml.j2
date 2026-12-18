@@ -22,11 +22,13 @@ services:
     ports:
       - "222:22"
     labels:
-      - "backup.sqlite-path=/srv/prod/forgejo/gitea/gitea.db"
       - "zyp.enable=true"
-      - "zyp.kind=sqlite"
-      - "zyp.name=forgejo"
-      - "zyp.file-path=/data/gitea/gitea.db"
+      - "zyp.db.kind=sqlite"
+      - "zyp.db.name=forgejo"
+      - "zyp.db.file-path=/data/gitea/gitea.db"
+      - "zyp.data.kind=file"
+      - "zyp.data.name=forgejo-data"
+      - "zyp.data.file-path=/data"
       - "traefik.enable=true"
       - "traefik.http.routers.forgejo.tls=true"
       - "traefik.http.routers.forgejo.rule=Host(`git.{{ root_domain }}`)"

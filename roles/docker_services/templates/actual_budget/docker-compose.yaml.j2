@@ -10,11 +10,13 @@ services:
     volumes:
       - /srv/prod/actual_budget/data:/data
     labels:
-      - "backup.sqlite-path=/srv/prod/actual_budget/data/server-files/account.sqlite"
       - "zyp.enable=true"
-      - "zyp.kind=sqlite"
-      - "zyp.name=actual"
-      - "zyp.file-path=/data/server-files/account.sqlite"
+      - "zyp.db.kind=sqlite"
+      - "zyp.db.name=actual"
+      - "zyp.db.file-path=/data/server-files/account.sqlite"
+      - "zyp.files.kind=file"
+      - "zyp.files.name=actual-files"
+      - "zyp.files.file-path=/data/user-files"
       - "traefik.enable=true"
       - "traefik.http.routers.actual.tls=true"
       - "traefik.http.routers.actual.rule=Host(`budget.{{ root_domain }}`)"

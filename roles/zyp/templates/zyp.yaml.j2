@@ -15,3 +15,6 @@ repositories:
 providers:
   docker:
     enabled: true
+  file:
+    enabled: {{ (zyp_file_targets | length > 0) | to_json }}
+    filename: {{ (zyp_config_dir ~ '/targets.yaml') | to_json }}

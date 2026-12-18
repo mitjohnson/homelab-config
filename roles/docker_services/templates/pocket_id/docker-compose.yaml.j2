@@ -23,12 +23,15 @@ services:
       retries: 2
       start_period: 10s
     labels:
+      - "zyp.enable=true"
+      - "zyp.db.kind=sqlite"
+      - "zyp.db.name=pocket-id"
+      - "zyp.db.file-path=/app/data/pocket-id.db"
+      - "zyp.data.kind=file"
+      - "zyp.data.name=pocket-id-data"
+      - "zyp.data.file-path=/app/data"
       - "traefik.enable=true"
       - "traefik.http.routers.pocket-id.tls=true"
-      - "zyp.enable=true"
-      - "zyp.kind=sqlite"
-      - "zyp.name=pocket-id"
-      - "zyp.file-path=/app/data/pocket-id.db"
       - "traefik.http.routers.pocket-id.rule=Host(`sso.{{ root_domain }}`)"
       - "traefik.http.routers.pocket-id.entrypoints=https"
       - "traefik.http.routers.pocket-id.service=pocket-id"
