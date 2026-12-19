@@ -4,3 +4,7 @@
 .ansible/*
 .ansible
 .env
+.terraform/
+*.tfstate*
+*.tfplan
+terraform.tfvars

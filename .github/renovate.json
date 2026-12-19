@@ -20,6 +20,15 @@
       "matchUpdateTypes": ["major"],
       "automerge": false,
       "labels": ["renovate", "needs-manual-review"]
+    },
+    {
+      "matchDatasources": ["terraform-provider", "terraform-module"],
+      "registryUrls": ["https://registry.opentofu.org"]
+    },
+    {
+      "matchManagers": ["terraform"],
+      "matchDepNames": ["hashicorp/terraform"],
+      "enabled": false
     }
   ],
   "customManagers": [
