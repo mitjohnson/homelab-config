@@ -1,0 +1,53 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tofu/**'
+      - '.github/workflows/deploy.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  tofu-apply:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      !startsWith(github.server_url, 'https://github.com') &&
+      !startsWith(github.server_url, 'https://codeberg.org')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tofu
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_domain: ${{ secrets.DOMAIN }}
+      TF_VAR_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_ENDPOINT_URL_S3: ${{ secrets.R2_ENDPOINT }}
+      GOOGLE_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+      TF_VAR_gcp_project: ${{ vars.GCP_PROJECT }}
+      TF_VAR_ssh_user: ${{ vars.SSH_USER }}
+      TF_VAR_ssh_public_key: ${{ vars.SSH_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: opentofu/setup-opentofu@v2.0.2
+        with:
+          tofu_version: 1.13.12
+          tofu_wrapper: false
+
+      - name: tofu init
+        run: tofu init -lockfile=readonly
+
+      - name: tofu apply
+        run: tofu apply -auto-approve

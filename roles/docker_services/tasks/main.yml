@@ -1,4 +1,17 @@
 ---
+- name: Install Python requests for community.docker
+  ansible.builtin.package:
+    name: python3-requests
+    state: present
+  when: services_to_run | default([]) | length > 0
+
+- name: Ensure proxy network exists
+  community.docker.docker_network:
+    name: proxy
+    ipam_config:
+      - subnet: "{{ docker_services_proxy_subnet }}"
+  when: services_to_run | default([]) | length > 0
+
 - name: DEPLOY | Active Services
   ansible.builtin.include_tasks: create_and_deploy_containers.yml
   loop: "{{ services_to_run | default([]) }}"

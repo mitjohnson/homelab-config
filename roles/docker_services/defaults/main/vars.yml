@@ -1,0 +1,4 @@
+---
+docker_services_proxy_subnet: 172.21.0.0/16
+docker_services_traefik_ip: 172.21.0.6
+docker_services_traefik_file_routes: []

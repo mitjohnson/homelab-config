@@ -1,0 +1,39 @@
+---
+services_to_run:
+  - ollama
+  - adguard
+  - home_assistant
+  - paperlessngx
+  - ntfy
+  - simon
+  - pocket_id
+  - traefik
+  - vaultwarden
+  - forgejo
+  - forgejo_runner
+  - postgres
+  - immich
+  - gluetun
+  - searxng
+  - headscale
+  - crowdsec
+  - actual_budget
+
+
+server_docker_dns:
+  - "{{ ansible_host }}"
+server_docker_nvidia_runtime: true
+
+server_taildrive_enabled: true
+
+docker_services_traefik_file_routes:
+  - name: adguard
+    host: dns
+    url: http://host.docker.internal:8080
+    middlewares:
+      - chain-protected-adguard
+  - name: home-assistant
+    host: ha
+    url: http://host.docker.internal:8123
+    middlewares:
+      - chain-internal

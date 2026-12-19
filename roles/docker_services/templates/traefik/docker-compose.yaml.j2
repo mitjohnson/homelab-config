@@ -8,7 +8,7 @@ services:
       - no-new-privileges:true
     networks:
       proxy:
-        ipv4_address: 172.21.0.6
+        ipv4_address: {{ docker_services_traefik_ip }}
     ports:
       - 80:80/tcp
       - 443:443/tcp
@@ -25,6 +25,10 @@ services:
       - /srv/prod/traefik/data/acme.json:/acme.json
       - /srv/prod/traefik/data/config.yml:/config.yml:ro
     labels:
+      - "zyp.enable=true"
+      - "zyp.acme.kind=file"
+      - "zyp.acme.name=traefik-acme"
+      - "zyp.acme.file-path=/acme.json"
       - "traefik.enable=true"
       - "crowdsec.enable=true"
       - "crowdsec.labels.type=traefik"

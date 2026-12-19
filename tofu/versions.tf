@@ -6,6 +6,10 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5"
     }
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 8"
+    }
   }
 
   backend "s3" {

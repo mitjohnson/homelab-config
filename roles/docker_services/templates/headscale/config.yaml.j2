@@ -4,7 +4,7 @@ listen_addr: "0.0.0.0:8080"
 metrics_listen_addr: "127.0.0.1:9090"
 
 trusted_proxies: [
-  "172.21.0.6/32"
+  "{{ docker_services_traefik_ip }}/32"
 ]
 
 noise:
@@ -36,7 +36,9 @@ dns:
   override_local_dns: true
   nameservers:
     global:
-      - "{{ headscale_server_tailnet_ip | default('', true) or ansible_host }}"
+{% for nameserver in headscale_dns_nameservers %}
+      - "{{ nameserver }}"
+{% endfor %}
 
 policy:
   mode: database

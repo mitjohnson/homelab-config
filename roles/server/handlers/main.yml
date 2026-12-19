@@ -7,7 +7,7 @@
 - name: Restart-docker
   ansible.builtin.service:
     name: docker
-    state: reloaded
+    state: restarted
 
 - name: Reload firewalld
   ansible.builtin.service:

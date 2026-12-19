@@ -1,0 +1,3 @@
+---
+headscale_dns_nameservers:
+  - "{{ headscale_server_tailnet_ip }}"

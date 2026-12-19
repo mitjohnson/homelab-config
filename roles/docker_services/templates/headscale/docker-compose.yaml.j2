@@ -12,6 +12,13 @@ services:
       - /srv/prod/headscale/policy.hujson:/etc/headscale/policy.hujson:ro
       - /srv/prod/headscale/data:/var/lib/headscale
     labels:
+      - "zyp.enable=true"
+      - "zyp.db.kind=sqlite"
+      - "zyp.db.name=headscale-db"
+      - "zyp.db.file-path=/var/lib/headscale/db.sqlite"
+      - "zyp.data.kind=file"
+      - "zyp.data.name=headscale-data"
+      - "zyp.data.file-path=/var/lib/headscale"
       - "traefik.enable=true"
       - "traefik.http.routers.headscale.tls=true"
       - "traefik.http.routers.headscale.rule=Host(`vpn.{{ root_domain }}`)"
@@ -38,6 +45,10 @@ services:
       - /srv/prod/headscale/config.yaml:/etc/headscale/config.yaml:ro
       - /srv/prod/headscale/headplane-data:/var/lib/headplane
     labels:
+      - "zyp.enable=true"
+      - "zyp.data.kind=file"
+      - "zyp.data.name=headplane-data"
+      - "zyp.data.file-path=/var/lib/headplane"
       - "traefik.enable=true"
       - "traefik.http.routers.headplane.tls=true"
       - "traefik.http.routers.headplane.rule=Host(`vpn.{{ root_domain }}`) && PathPrefix(`/admin`)"

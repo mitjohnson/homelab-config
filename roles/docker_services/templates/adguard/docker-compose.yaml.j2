@@ -10,3 +10,8 @@ services:
     cap_add:
       - NET_ADMIN
     restart: unless-stopped
+    labels:
+      - "zyp.enable=true"
+      - "zyp.conf.kind=file"
+      - "zyp.conf.name=adguard-conf"
+      - "zyp.conf.file-path=/opt/adguardhome/conf"

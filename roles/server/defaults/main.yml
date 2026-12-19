@@ -1,0 +1,13 @@
+---
+server_docker_dns: []
+
+server_docker_nvidia_runtime: false
+
+# Tailnet membership. The authkey comes from headscale_server_authkey.
+server_tailscale_login_server: "https://vpn.{{ root_domain }}"
+server_tailscale_tags:
+  - tag:server
+
+server_taildrive_enabled: false
+
+server_crowdsec_lapi_url: http://127.0.0.1:8082/

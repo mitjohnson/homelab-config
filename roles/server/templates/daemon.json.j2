@@ -1,0 +1,14 @@
+{
+  "data-root": "/srv/prod/docker"{{ ',' if server_docker_dns or server_docker_nvidia_runtime else '' }}
+{% if server_docker_dns %}
+  "dns": {{ server_docker_dns | to_json }}{{ ',' if server_docker_nvidia_runtime else '' }}
+{% endif %}
+{% if server_docker_nvidia_runtime %}
+  "runtimes": {
+    "nvidia": {
+      "path": "nvidia-container-runtime",
+      "args": []
+    }
+  }
+{% endif %}
+}

@@ -1,33 +1,28 @@
 ---
 http:
+{% if docker_services_traefik_file_routes %}
   routers:
-    adguard:
+{% for route in docker_services_traefik_file_routes %}
+    {{ route.name }}:
       entryPoints:
         - https
-      rule: Host(`dns.{{ root_domain }}`)
+      rule: Host(`{{ route.host }}.{{ root_domain }}`)
       middlewares:
-        - chain-protected-adguard
+{% for middleware in route.middlewares %}
+        - {{ middleware }}
+{% endfor %}
       tls: {}
-      service: adguard
-    home-assistant:
-      entryPoints:
-        - https
-      rule: Host(`ha.{{ root_domain }}`)
-      middlewares:
-        - chain-internal
-      tls: {}
-      service: home-assistant
+      service: {{ route.name }}
+{% endfor %}
   services:
-    adguard:
+{% for route in docker_services_traefik_file_routes %}
+    {{ route.name }}:
       loadBalancer:
         servers:
-          - url: http://host.docker.internal:8080
+          - url: {{ route.url }}
         passHostHeader: true
-    home-assistant:
-      loadBalancer:
-        servers:
-          - url: http://host.docker.internal:8123
-        passHostHeader: true
+{% endfor %}
+{% endif %}
   middlewares:
     compress:
       compress: {}
@@ -67,7 +62,9 @@ http:
       ipAllowList:
         sourceRange:
           - "127.0.0.1/32" # Localhost
+{% if local_subnet is defined %}
           - "{{ local_subnet }}"
+{% endif %}
           - "172.16.0.0/12" # Docker internal network
           - "100.64.0.0/10" # Tailnet (headscale prefixes.v4)
           - "fd7a:115c:a1e0::/48" # Tailnet (headscale prefixes.v6)

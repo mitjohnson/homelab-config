@@ -1,0 +1,29 @@
+---
+- name: Ensure Taildrive share directory exists
+  ansible.builtin.file:
+    path: /srv/prod/taildrive/files
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: List current Taildrive shares
+  ansible.builtin.command: tailscale drive list
+  register: server_taildrive_shares
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# tailscale drive is an ALPHA feature and hangs (rather than failing cleanly)
+# if the node doesn't yet have the drive:share attribute from the headscale
+# policy - bounded with async/poll and non-fatal so a stuck call here can't
+# stall the rest of this play. Skipped once the share already exists so a
+# normal run doesn't re-trigger the slow async call and report changed every
+# time.
+- name: Share directory via Taildrive
+  ansible.builtin.command: tailscale drive share files /srv/prod/taildrive/files
+  when: server_taildrive_shares.rc != 0 or '/srv/prod/taildrive/files' not in server_taildrive_shares.stdout
+  changed_when: true
+  async: 30
+  poll: 5
+  failed_when: false

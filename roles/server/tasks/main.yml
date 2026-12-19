@@ -17,6 +17,9 @@
   ansible.builtin.include_tasks: docker_engine.yml
   when: server_docker_version.rc !=0
 
+- name: Configure Docker daemon
+  ansible.builtin.include_tasks: docker_daemon.yml
+
 - name: Set up firewalld
   ansible.builtin.include_tasks: firewalld.yml
   when: ansible_facts['os_family'] == "RedHat"
@@ -25,6 +28,9 @@
   ansible.builtin.include_tasks: tailscale.yml
   when: ansible_facts['os_family'] == "RedHat"
 
+# The bouncer needs a CrowdSec LAPI, which the crowdsec service provides.
 - name: Set up crowdsec-firewall-bouncer
   ansible.builtin.include_tasks: crowdsec_bouncer.yml
-  when: ansible_facts['os_family'] == "RedHat"
+  when:
+    - ansible_facts['os_family'] == "RedHat"
+    - "'crowdsec' in services_to_run | default([])"

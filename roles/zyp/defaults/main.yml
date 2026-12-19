@@ -15,23 +15,4 @@ zyp_timeout: 6h
 zyp_on_calendar: "*-*-* 03:00:00"
 zyp_restic_forget_args: --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
 
-zyp_file_targets:
-  headscale-db:
-    kind: sqlite
-    file-path: /srv/prod/headscale/data/db.sqlite
-  # noise_private.key and derp key: without them every node must re-register.
-  headscale-data:
-    kind: file
-    file-path: /srv/prod/headscale/data
-  headplane-data:
-    kind: file
-    file-path: /srv/prod/headscale/headplane-data
-  ntfy-data:
-    kind: file
-    file-path: /srv/prod/ntfy/lib
-  adguard-conf:
-    kind: file
-    file-path: /srv/prod/adguard/conf
-  traefik-acme:
-    kind: file
-    file-path: /srv/prod/traefik/data/acme.json
+zyp_file_targets: {}
