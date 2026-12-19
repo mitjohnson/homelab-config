@@ -69,23 +69,30 @@ jobs:
     needs: changes
     if: needs.changes.outputs.tofu == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tofu
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: dflook/tofu-fmt-check@v3.1.3
+      - uses: opentofu/setup-opentofu@v2.0.2
         with:
-          path: tofu
-
-      - uses: dflook/tofu-validate@v3.1.3
-        with:
-          path: tofu
+          tofu_version: 1.13.12
+          tofu_wrapper: false
 
       - uses: terraform-linters/setup-tflint@v6.3.2
         with:
           tflint_version: v0.66.0
 
+      - name: tofu fmt
+        run: tofu fmt -check -recursive -diff
+
+      - name: tofu validate
+        run: |
+          tofu init -backend=false -lockfile=readonly
+          tofu validate
+
       - name: tflint
-        working-directory: tofu
         run: tflint --init && tflint --recursive --format compact
 
   ci-ok:
