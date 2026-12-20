@@ -1,0 +1,22 @@
+---
+services_to_run:
+  - traefik
+  - pocket_id
+
+common_workstation_tools: false
+common_auto_updates: dnf-automatic
+
+# e2-micro has ~1 GB of RAM.
+server_swap_size_mb: 2048
+
+server_tailscale_accept_dns: false
+
+server_docker_dns:
+  - 1.1.1.1
+  - 9.9.9.9
+
+# Offset from hp_server so the two hosts don't prune the shared restic repo
+# at the same time.
+zyp_on_calendar: "*-*-* 04:30:00"
+
+tailnet_ip: 100.64.0.4

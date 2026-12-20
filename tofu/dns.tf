@@ -31,8 +31,8 @@ resource "cloudflare_dns_record" "ntfy" {
 resource "cloudflare_dns_record" "sso" {
   zone_id = var.zone_id
   name    = "sso.${var.domain}"
-  type    = "CNAME"
-  content = var.domain
+  type    = "A"
+  content = google_compute_address.edge.address
   ttl     = 1
   proxied = true
   comment = "Terraform Managed"

@@ -1,4 +1,5 @@
 ---
+server_ssh_users: "ansible mitch"
 services_to_run:
   - ollama
   - adguard
@@ -6,7 +7,6 @@ services_to_run:
   - paperlessngx
   - ntfy
   - simon
-  - pocket_id
   - traefik
   - vaultwarden
   - forgejo
@@ -18,10 +18,13 @@ services_to_run:
   - headscale
   - crowdsec
   - actual_budget
-
+services_to_remove:
+  - pocket_id
 
 server_docker_dns:
-  - "{{ ansible_host }}"
+  - "{{ lan_ip }}"
+docker_services_forgejo_runner_dns:
+  - "{{ lan_ip }}"
 server_docker_nvidia_runtime: true
 
 server_taildrive_enabled: true
@@ -37,3 +40,11 @@ docker_services_traefik_file_routes:
     url: http://host.docker.internal:8123
     middlewares:
       - chain-internal
+  # Forward LAN and tailnet requests to it over the tailnet.
+  - name: pocket-id-remote
+    host: sso
+    url: "https://{{ hostvars['gcp_e1'].tailnet_ip }}"
+    tls_server_name: "sso.{{ root_domain }}"
+    middlewares:
+      - chain-internal
+    enabled: false

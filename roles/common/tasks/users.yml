@@ -13,6 +13,9 @@
   ansible.builtin.user:
     name: "{{ user_item.name }}"
     groups: "{{ user_item.groups }}"
+    append: true
+    password: "{{ user_item.password | default(omit) }}"
+    update_password: always
     uid: "{{ user_item.uid }}"
     shell: "{{ user_item.shell | default(None) }}"
     home: "{{ user_item.home | default(None) }}"

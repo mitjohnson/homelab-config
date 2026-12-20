@@ -1,0 +1,4 @@
+---
+common_workstation_tools: true
+
+common_auto_updates: ansible-pull

@@ -51,6 +51,7 @@ jobs:
       TF_VAR_gcp_project: ${{ vars.GCP_PROJECT }}
       TF_VAR_ssh_user: ${{ vars.SSH_USER }}
       TF_VAR_ssh_public_key: ${{ vars.SSH_PUBLIC_KEY }}
+      TF_VAR_ssh_source_ranges: ${{ vars.SSH_SOURCE_RANGES }}
     steps:
       - uses: actions/checkout@v7.0.1
 

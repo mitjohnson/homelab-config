@@ -35,3 +35,4 @@
     src: traefik/config.yml.j2
     dest: /srv/prod/traefik/data/config.yml
     mode: '0600'
+  notify: Restart traefik

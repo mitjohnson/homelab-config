@@ -1,4 +1,17 @@
 ---
 docker_services_proxy_subnet: 172.21.0.0/16
 docker_services_traefik_ip: 172.21.0.6
+# Extra Traefik routes, e.g. for host-networked apps or services on another
+# host. Each item:
+#   name: router/service name
+#   host: subdomain, joined with root_domain
+#   url: backend URL
+#   middlewares: list of middleware names
+#   tls_server_name: (optional) name to verify an https backend's
+#     certificate against, when it differs from the URL's host
+#   enabled: (optional, default true) false keeps the route out of the config
 docker_services_traefik_file_routes: []
+
+# DNS servers for the Forgejo runner's docker-in-docker daemon (job
+# containers). Empty keeps Docker's default.
+docker_services_forgejo_runner_dns: []

@@ -1,7 +1,12 @@
 ---
+- name: Check common_auto_updates
+  ansible.builtin.assert:
+    that: common_auto_updates in ['ansible-pull', 'dnf-automatic']
+    fail_msg: "common_auto_updates must be ansible-pull or dnf-automatic, not {{ common_auto_updates }}"
+
 - name: Execute linux base configuration.
   ansible.builtin.include_tasks: "{{ item }}"
   loop:
     - linux.yml
-    - cron_maintenance.yml
+    - "{{ 'dnf_automatic.yml' if common_auto_updates == 'dnf-automatic' else 'cron_maintenance.yml' }}"
   when: ansible_facts["system"] == "Linux"

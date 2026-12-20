@@ -16,16 +16,33 @@ resource "google_compute_subnetwork" "homelab" {
   ip_cidr_range = "10.10.0.0/24"
 }
 
+data "cloudflare_ip_ranges" "cloudflare" {}
+
 resource "google_compute_firewall" "public" {
   name    = "homelab-public"
   network = google_compute_network.homelab.id
 
   allow {
     protocol = "tcp"
-    ports    = ["22", "80", "443"]
+    ports    = ["443"]
   }
 
-  source_ranges = ["0.0.0.0/0"]
+  source_ranges = data.cloudflare_ip_ranges.cloudflare.ipv4_cidrs
+  target_tags   = ["homelab-public"]
+}
+
+resource "google_compute_firewall" "ssh" {
+  count = length(var.ssh_source_ranges) > 0 ? 1 : 0
+
+  name    = "homelab-ssh"
+  network = google_compute_network.homelab.id
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+
+  source_ranges = var.ssh_source_ranges
   target_tags   = ["homelab-public"]
 }
 
@@ -61,7 +78,9 @@ resource "google_compute_instance" "edge" {
 
   metadata = {
     enable-oslogin = "FALSE"
-    ssh-keys       = "${var.ssh_user}:${var.ssh_public_key}"
+    # Only the key below; ignore SSH keys added to the project's metadata.
+    block-project-ssh-keys = "TRUE"
+    ssh-keys               = "${var.ssh_user}:${var.ssh_public_key}"
   }
 
   lifecycle {

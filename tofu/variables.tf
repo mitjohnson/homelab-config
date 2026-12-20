@@ -45,3 +45,8 @@ variable "ssh_user" {
 variable "ssh_public_key" {
   type = string
 }
+
+variable "ssh_source_ranges" {
+  description = "CIDRs allowed to SSH to the edge VM from the internet"
+  type        = list(string)
+}

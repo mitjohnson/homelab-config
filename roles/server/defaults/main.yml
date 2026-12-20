@@ -1,12 +1,16 @@
 ---
+server_swap_size_mb: 0
+
 server_docker_dns: []
 
 server_docker_nvidia_runtime: false
 
+server_firewalld_default_zone: public
+
 # Tailnet membership. The authkey comes from headscale_server_authkey.
 server_tailscale_login_server: "https://vpn.{{ root_domain }}"
-server_tailscale_tags:
-  - tag:server
+
+server_tailscale_accept_dns: true
 
 server_taildrive_enabled: false
 

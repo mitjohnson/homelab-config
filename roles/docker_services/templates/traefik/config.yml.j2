@@ -1,8 +1,10 @@
 ---
 http:
-{% if docker_services_traefik_file_routes %}
+{% set file_routes = [{'enabled': true}] | product(docker_services_traefik_file_routes) | map('combine') | selectattr('enabled') | list %}
+{% set tls_routes = file_routes | selectattr('tls_server_name', 'defined') | list %}
+{% if file_routes %}
   routers:
-{% for route in docker_services_traefik_file_routes %}
+{% for route in file_routes %}
     {{ route.name }}:
       entryPoints:
         - https
@@ -15,12 +17,22 @@ http:
       service: {{ route.name }}
 {% endfor %}
   services:
-{% for route in docker_services_traefik_file_routes %}
+{% for route in file_routes %}
     {{ route.name }}:
       loadBalancer:
         servers:
           - url: {{ route.url }}
         passHostHeader: true
+{% if route.tls_server_name is defined %}
+        serversTransport: {{ route.name }}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if tls_routes %}
+  serversTransports:
+{% for route in tls_routes %}
+    {{ route.name }}:
+      serverName: {{ route.tls_server_name }}
 {% endfor %}
 {% endif %}
   middlewares:

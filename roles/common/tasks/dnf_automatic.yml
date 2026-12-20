@@ -1,0 +1,41 @@
+---
+- name: Check dnf-automatic is supported
+  ansible.builtin.assert:
+    that: ansible_facts['os_family'] == "RedHat"
+    fail_msg: common_auto_updates 'dnf-automatic' needs a RedHat-family host.
+
+- name: Install dnf-automatic
+  ansible.builtin.package:
+    name: dnf-automatic
+    state: present
+
+- name: Configure dnf-automatic for security updates
+  community.general.ini_file:
+    path: /etc/dnf/automatic.conf
+    section: commands
+    option: "{{ common_dnf_automatic_item.option }}"
+    value: "{{ common_dnf_automatic_item.value }}"
+    mode: "0644"
+  loop:
+    - { option: upgrade_type, value: security }
+    - { option: apply_updates, value: "yes" }
+  loop_control:
+    loop_var: common_dnf_automatic_item
+    label: "{{ common_dnf_automatic_item.option }}"
+
+- name: Enable dnf-automatic timer
+  ansible.builtin.systemd:
+    name: dnf-automatic.timer
+    state: started
+    enabled: true
+
+# Clean up after ansible-pull, if the host used it before.
+- name: Remove ansible-pull maintenance job
+  ansible.builtin.cron:
+    name: daily-maintenance-pull
+    state: absent
+
+- name: Remove Ansible Vault password file
+  ansible.builtin.file:
+    path: /root/.ansible_vault_pass
+    state: absent

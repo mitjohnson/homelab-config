@@ -3,7 +3,7 @@ services:
     image: docker:dind
     container_name: 'docker_dind'
     privileged: 'true'
-    command: ['dockerd', '-H', 'tcp://0.0.0.0:2375', '--tls=false', '--dns={{ ansible_host }}']
+    command: ['dockerd', '-H', 'tcp://0.0.0.0:2375', '--tls=false'{% for nameserver in docker_services_forgejo_runner_dns %}, '--dns={{ nameserver }}'{% endfor %}]
     restart: 'unless-stopped'
 
   runner:

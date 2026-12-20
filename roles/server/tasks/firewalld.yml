@@ -5,6 +5,17 @@
     state: started
     enabled: true
 
+- name: Read firewalld default zone
+  ansible.builtin.command: firewall-cmd --get-default-zone
+  register: server_firewalld_default_zone_current
+  changed_when: false
+  check_mode: false
+
+- name: Set firewalld default zone
+  ansible.builtin.command: firewall-cmd --set-default-zone={{ server_firewalld_default_zone }}
+  when: server_firewalld_default_zone_current.stdout != server_firewalld_default_zone
+  changed_when: true
+
 - name: Apply firewalld rules
   ansible.posix.firewalld:
     zone: "{{ item.zone }}"

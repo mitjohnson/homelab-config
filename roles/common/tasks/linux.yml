@@ -15,3 +15,4 @@
   loop_control:
     loop_var: user
     label: '{{ user }}'
+  when: common_workstation_tools

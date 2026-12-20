@@ -2,6 +2,10 @@
 - name: Configure SSH
   ansible.builtin.include_tasks: ssh.yml
 
+- name: Configure swap file
+  ansible.builtin.include_tasks: swap.yml
+  when: server_swap_size_mb > 0
+
 - name: Check if Docker is installed
   ansible.builtin.command: docker --version
   register: server_docker_version
