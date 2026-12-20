@@ -1,7 +1,7 @@
 ---
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.4.3
+    image: ghcr.io/immich-app/immich-server:v4.0.0
     container_name: immich_server
     environment:
       DB_HOSTNAME: postgres
@@ -11,6 +11,7 @@ services:
       TZ: America/New_York
     volumes:
       - /srv/prod/immich/library:/data
+      - /srv/prod/immich/cache:/cache
       - /etc/localtime:/etc/localtime:ro
     restart: unless-stopped
     healthcheck:
@@ -37,7 +38,7 @@ services:
       - "zyp.library.file-path=/data"
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0-cuda
     container_name: immich_machine_learning
     volumes:
       - model-cache:/cache

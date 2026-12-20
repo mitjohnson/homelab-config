@@ -6,3 +6,11 @@
     state: directory
     mode: '0700'
     access_time: preserve
+
+- name: Ensure immich cache directory exists
+  become: true
+  ansible.builtin.file:
+    path: /srv/prod/immich/cache
+    state: directory
+    mode: '0700'
+    access_time: preserve
